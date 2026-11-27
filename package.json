@@ -4,9 +4,12 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "preview": "wrangler dev"
+    "preview": "wrangler dev",
+    "og:image": "node scripts/generate-og-image.js",
+    "og:meta": "node scripts/fix-og-meta.js"
   },
   "devDependencies": {
+    "sharp": "^0.35.5",
     "wrangler": "^4.24.0"
   }
 }

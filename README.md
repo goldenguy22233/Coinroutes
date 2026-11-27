@@ -18,6 +18,17 @@ npx serve -l 8080
 
 Open [http://localhost:8080](http://localhost:8080) in your browser.
 
+## Link previews (Open Graph)
+
+The share image is `og-image.png` at the site root. Regenerate and refresh meta tags after changing branding or deploying to a new URL:
+
+```bash
+npm run og:image
+SITE_ORIGIN=https://your-production-domain.com npm run og:meta
+```
+
+Default `SITE_ORIGIN` is `https://goldenguy22233.github.io/Coinroutes` (GitHub Pages for this repo). Crawlers need that absolute URL to fetch the preview image.
+
 ## Site structure
 
 | Path | Description |
