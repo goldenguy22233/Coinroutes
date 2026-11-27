@@ -27,22 +27,22 @@ const overlay = `<?xml version="1.0" encoding="UTF-8"?>
   </defs>
   <rect width="${W}" height="${H}" fill="url(#grid)"/>
   <rect width="${W}" height="${H}" fill="url(#glow)"/>
-  <text x="96" y="320" font-family="Segoe UI, system-ui, sans-serif" font-size="52" font-weight="800" fill="#ffffff" letter-spacing="-1">Blockchain &amp; AI Engineering</text>
-  <text x="96" y="378" font-family="Segoe UI, system-ui, sans-serif" font-size="26" font-weight="600" fill="#a1a1aa">We design, build, and ship complex products.</text>
-  <text x="96" y="548" font-family="Segoe UI, system-ui, sans-serif" font-size="22" font-weight="700" fill="#a78bfa" letter-spacing="4">COINROUTES</text>
+  <text x="96" y="248" font-family="Segoe UI, system-ui, sans-serif" font-size="78" font-weight="800" fill="#a78bfa" letter-spacing="-2">Blockchain</text>
+  <text x="96" y="338" font-family="Segoe UI, system-ui, sans-serif" font-size="78" font-weight="800" fill="#ffffff" letter-spacing="-2">&amp; AI products</text>
+  <text x="96" y="410" font-family="Segoe UI, system-ui, sans-serif" font-size="40" font-weight="600" font-style="italic" fill="#86efac">built for real business</text>
+  <text x="96" y="488" font-family="Segoe UI, system-ui, sans-serif" font-size="24" font-weight="600" fill="#a1a1aa">Design · Build · Ship · coinroutes.tech</text>
 </svg>`;
 
 async function main() {
   const lockup = fs.readFileSync(LOCKUP);
-  const lockupPng = await sharp(lockup).resize(420).png().toBuffer();
+  const lockupPng = await sharp(lockup).resize(300).png().toBuffer();
 
   const base = sharp(Buffer.from(overlay)).png();
-  const meta = await sharp(lockupPng).metadata();
-  const left = W - 96 - (meta.width || 420);
-  const top = Math.round((H - (meta.height || 80)) / 2) - 40;
 
   await base
-    .composite([{ input: lockupPng, left: Math.max(480, left), top: Math.max(120, top) }])
+    .composite([
+      { input: lockupPng, left: 96, top: 96 },
+    ])
     .png()
     .toFile(OUT);
 

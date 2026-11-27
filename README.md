@@ -27,7 +27,7 @@ npm run og:image
 SITE_ORIGIN=https://your-production-domain.com npm run og:meta
 ```
 
-Default `SITE_ORIGIN` is `https://goldenguy22233.github.io/Coinroutes` (GitHub Pages for this repo). Crawlers need that absolute URL to fetch the preview image.
+Default `SITE_ORIGIN` is `https://coinroutes.tech`. Crawlers need that absolute URL to fetch the preview image when links are shared.
 
 ## Site structure
 

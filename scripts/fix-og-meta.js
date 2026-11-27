@@ -6,10 +6,7 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://goldenguy22233.github.io/Coinroutes').replace(
-  /\/$/,
-  ''
-);
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://coinroutes.tech').replace(/\/$/, '');
 
 const DEFAULT_OG = `${SITE_ORIGIN}/og-image.png`;
 
@@ -26,11 +23,47 @@ function walk(dir, files = []) {
 }
 
 function resolveAssetPath(htmlFile, href) {
-  if (!href || href.startsWith('http://') || href.startsWith('https://')) return href;
+  if (!href) return href;
+  if (href.startsWith('http://') || href.startsWith('https://')) {
+    if (/\/og-image\.png$/i.test(href)) return 'og-image.png';
+    try {
+      const u = new URL(href);
+      if (u.hostname.replace(/^www\./, '') === new URL(SITE_ORIGIN).hostname.replace(/^www\./, '')) {
+        return href;
+      }
+      let onSitePath = u.pathname.replace(/^\//, '');
+      onSitePath = onSitePath.replace(/^Coinroutes\//i, '');
+      if (onSitePath) return onSitePath;
+    } catch (err) {
+      return href;
+    }
+    return href;
+  }
   const pageDir = path.dirname(path.relative(ROOT, htmlFile));
   const dirPosix = pageDir.split(path.sep).filter(Boolean).join('/');
   const joined = path.posix.normalize(path.posix.join(dirPosix || '.', href));
   return joined.replace(/^\.\//, '');
+}
+
+function toAbsoluteImage(htmlFile, src) {
+  const resolved = resolveAssetPath(htmlFile, src);
+  if (resolved.startsWith('http://') || resolved.startsWith('https://')) {
+    try {
+      const u = new URL(resolved);
+      let pathname = u.pathname.replace(/\/Coinroutes\//gi, '/').replace(/\/+/g, '/');
+      if (pathname !== u.pathname || u.origin !== SITE_ORIGIN) {
+        return `${SITE_ORIGIN}${pathname}`;
+      }
+    } catch (err) {
+      /* keep resolved */
+    }
+    return resolved;
+  }
+  const clean = resolved.replace(/^Coinroutes\//i, '');
+  if (clean === 'og-image.png' || clean.endsWith('/og-image.png')) {
+    return DEFAULT_OG;
+  }
+  return `${SITE_ORIGIN}/${clean.split('/').map(encodeURIComponent).join('/')}`;
 }
 
 function pageUrl(htmlFile) {
@@ -53,39 +86,38 @@ function patchMeta(html, htmlFile) {
 
   setMeta(/<meta property="og:url" content="[^"]*"\s*\/?>/i, `<meta property="og:url" content="${pageUrl(htmlFile)}"/>`);
 
-  out = out.replace(
-    /<meta property="og:image" content="([^"]*)"\s*\/?>/gi,
-    (full, src) => {
-      let absolute = resolveAssetPath(htmlFile, src);
-      if (!absolute.startsWith('http')) {
-        if (absolute === 'og-image.png' || absolute.endsWith('/og-image.png')) {
-          absolute = DEFAULT_OG;
-        } else {
-          absolute = `${SITE_ORIGIN}/${absolute.split('/').map(encodeURIComponent).join('/')}`;
-        }
-      }
-      const tag = `<meta property="og:image" content="${absolute}"/>`;
-      if (tag !== full) changed = true;
-      return tag;
+  if (!out.includes('property="og:site_name"')) {
+    const tag = `<meta property="og:site_name" content="Coinroutes"/>`;
+  const ogTitle = out.match(/<meta property="og:title" content="[^"]*"\s*\/?>/i);
+    if (ogTitle) {
+      out = out.replace(ogTitle[0], ogTitle[0] + tag);
+      changed = true;
     }
+  } else {
+    setMeta(
+      /<meta property="og:site_name" content="[^"]*"\s*\/?>/i,
+      `<meta property="og:site_name" content="Coinroutes"/>`
+    );
+  }
+
+  setMeta(
+    /<meta name="twitter:card" content="[^"]*"\s*\/?>/i,
+    `<meta name="twitter:card" content="summary_large_image"/>`
   );
 
-  out = out.replace(
-    /<meta name="twitter:image" content="([^"]*)"\s*\/?>/gi,
-    (full, src) => {
-      let absolute = resolveAssetPath(htmlFile, src);
-      if (!absolute.startsWith('http')) {
-        if (absolute === 'og-image.png' || absolute.endsWith('/og-image.png')) {
-          absolute = DEFAULT_OG;
-        } else {
-          absolute = `${SITE_ORIGIN}/${absolute.split('/').map(encodeURIComponent).join('/')}`;
-        }
-      }
-      const tag = `<meta name="twitter:image" content="${absolute}"/>`;
-      if (tag !== full) changed = true;
-      return tag;
-    }
-  );
+  out = out.replace(/<meta property="og:image" content="([^"]*)"\s*\/?>/gi, (full, src) => {
+    const absolute = toAbsoluteImage(htmlFile, src);
+    const tag = `<meta property="og:image" content="${absolute}"/>`;
+    if (tag !== full) changed = true;
+    return tag;
+  });
+
+  out = out.replace(/<meta name="twitter:image" content="([^"]*)"\s*\/?>/gi, (full, src) => {
+    const absolute = toAbsoluteImage(htmlFile, src);
+    const tag = `<meta name="twitter:image" content="${absolute}"/>`;
+    if (tag !== full) changed = true;
+    return tag;
+  });
 
   if (TWITTER_SITE) {
     setMeta(/<meta name="twitter:site" content="[^"]*"\s*\/?>/i, `<meta name="twitter:site" content="${TWITTER_SITE}"/>`);
