@@ -40,13 +40,14 @@ async function main() {
   const base = sharp(Buffer.from(overlay)).png();
 
   await base
-    .composite([
-      { input: lockupPng, left: 96, top: 96 },
-    ])
+    .composite([{ input: lockupPng, left: 96, top: 96 }])
     .png()
     .toFile(OUT);
 
-  console.log('Wrote', OUT);
+  const jpgOut = path.join(ROOT, 'og-image.jpg');
+  await sharp(OUT).jpeg({ quality: 88 }).toFile(jpgOut);
+
+  console.log('Wrote', OUT, 'and', jpgOut);
 }
 
 main().catch((err) => {
