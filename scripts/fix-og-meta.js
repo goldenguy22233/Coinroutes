@@ -8,7 +8,8 @@ const ROOT = path.join(__dirname, '..');
 
 const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://coinroutes.tech').replace(/\/$/, '');
 
-const DEFAULT_OG = `${SITE_ORIGIN}/og-image.png`;
+const DEFAULT_OG = `${SITE_ORIGIN}/og-image.jpg`;
+const FALLBACK_OG = `${SITE_ORIGIN}/og-image.png`;
 
 const TWITTER_SITE = process.env.TWITTER_SITE || '';
 
@@ -31,7 +32,7 @@ function stripMirrorArtifacts(html) {
 function resolveAssetPath(htmlFile, href) {
   if (!href) return href;
   if (href.startsWith('http://') || href.startsWith('https://')) {
-    if (/\/og-image\.png$/i.test(href)) return 'og-image.png';
+    if (/\/og-image\.(png|jpg)$/i.test(href)) return 'og-image.jpg';
     try {
       const u = new URL(href);
       if (u.hostname.replace(/^www\./, '') === new URL(SITE_ORIGIN).hostname.replace(/^www\./, '')) {
@@ -66,7 +67,12 @@ function toAbsoluteImage(htmlFile, src) {
     return resolved;
   }
   const clean = resolved.replace(/^Coinroutes\//i, '');
-  if (clean === 'og-image.png' || clean.endsWith('/og-image.png')) {
+  if (
+    clean === 'og-image.png' ||
+    clean === 'og-image.jpg' ||
+    clean.endsWith('/og-image.png') ||
+    clean.endsWith('/og-image.jpg')
+  ) {
     return DEFAULT_OG;
   }
   return `${SITE_ORIGIN}/${clean.split('/').map(encodeURIComponent).join('/')}`;
@@ -101,7 +107,7 @@ function pickDescription(html) {
 function pickImage(htmlFile, html) {
   const fromOg = html.match(/property="og:image" content="([^"]*)"/i);
   const fromTw = html.match(/name="twitter:image" content="([^"]*)"/i);
-  const raw = fromOg ? fromOg[1] : fromTw ? fromTw[1] : 'og-image.png';
+  const raw = fromOg ? fromOg[1] : fromTw ? fromTw[1] : 'og-image.jpg';
   return toAbsoluteImage(htmlFile, raw);
 }
 
@@ -130,9 +136,10 @@ function socialBlock(htmlFile, html) {
   block += `<meta property="og:site_name" content="Coinroutes"/>`;
   block += `<meta property="og:title" content="${title}"/>`;
   block += `<meta property="og:description" content="${desc}"/>`;
+  const isJpg = /\.jpe?g(\?|$)/i.test(image);
   block += `<meta property="og:image" content="${image}"/>`;
   block += `<meta property="og:image:secure_url" content="${image}"/>`;
-  block += `<meta property="og:image:type" content="image/png"/>`;
+  block += `<meta property="og:image:type" content="${isJpg ? 'image/jpeg' : 'image/png'}"/>`;
   block += `<meta property="og:image:width" content="1200"/>`;
   block += `<meta property="og:image:height" content="630"/>`;
   block += `<meta property="og:image:alt" content="${alt}"/>`;
@@ -150,9 +157,14 @@ function socialBlock(htmlFile, html) {
 function patchMeta(html, htmlFile) {
   const before = html;
   let out = stripMirrorArtifacts(html);
-  const block = socialBlock(htmlFile, out);
   out = removeSocialMetas(out);
-  out = out.replace(/<head>/i, `<head>${block}`);
+  out = out.replace(/<meta charSet="utf-8"\s*\/?>/gi, '');
+  out = out.replace(/<meta charset="utf-8"\s*\/?>/gi, '');
+  out = out.replace(/<meta name="viewport"[^>]*>/gi, '');
+  const block = socialBlock(htmlFile, out);
+  const headLead =
+    `<head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>${block}`;
+  out = out.replace(/<head>/i, headLead);
   const changed = out !== before;
   return { out, changed };
 }

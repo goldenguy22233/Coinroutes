@@ -6,7 +6,8 @@ const path = require('path');
 const sharp = require('sharp');
 
 const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'og-image.png');
+const OUT_PNG = path.join(ROOT, 'og-image.png');
+const OUT_JPG = path.join(ROOT, 'og-image.jpg');
 const LOCKUP = path.join(ROOT, 'brand', 'logo', 'coinroutes-lockup-light.svg');
 
 const BG = '#0a0b10';
@@ -39,15 +40,15 @@ async function main() {
 
   const base = sharp(Buffer.from(overlay)).png();
 
-  await base
+  const composed = await base
     .composite([{ input: lockupPng, left: 96, top: 96 }])
     .png()
-    .toFile(OUT);
+    .toBuffer();
 
-  const jpgOut = path.join(ROOT, 'og-image.jpg');
-  await sharp(OUT).jpeg({ quality: 88 }).toFile(jpgOut);
+  await sharp(composed).png().toFile(OUT_PNG);
+  await sharp(composed).flatten({ background: BG }).jpeg({ quality: 86, mozjpeg: true }).toFile(OUT_JPG);
 
-  console.log('Wrote', OUT, 'and', jpgOut);
+  console.log('Wrote', OUT_PNG, 'and', OUT_JPG);
 }
 
 main().catch((err) => {

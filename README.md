@@ -20,7 +20,7 @@ Open [http://localhost:8080](http://localhost:8080) in your browser.
 
 ## Link previews (Open Graph)
 
-The share image is `og-image.png` at the site root. Regenerate and refresh meta tags after changing branding or deploying to a new URL:
+The share image is `og-image.jpg` (1200×630) at the site root; `og-image.png` is kept as a fallback. Regenerate and refresh meta tags after changing branding or deploying to a new URL:
 
 ```bash
 npm run og:image
@@ -28,6 +28,8 @@ SITE_ORIGIN=https://your-production-domain.com npm run og:meta
 ```
 
 Default `SITE_ORIGIN` is `https://coinroutes.tech`. Crawlers need that absolute URL to fetch the preview image when links are shared.
+
+**Telegram / WhatsApp:** After you deploy, purge Cloudflare cache if previews stay stale. Telegram caches failed previews for a long time—try a **new chat** or share `https://coinroutes.tech/?v=2` once to force a fresh scrape.
 
 ## Site structure
 
