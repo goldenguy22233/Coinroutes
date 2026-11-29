@@ -248,6 +248,26 @@ html.dark .axiom-site-logo-light {
   display: block;
 }
 
+.axiom-what-we-do-logo .axiom-site-lockup {
+  height: auto;
+  max-height: none;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* One lockup at a time (generic .axiom-what-we-do-logo__img { display: block } showed both) */
+.axiom-what-we-do-logo .axiom-site-logo-light {
+  display: none;
+}
+
+html.dark .axiom-what-we-do-logo .axiom-site-logo-dark {
+  display: none;
+}
+
+html.dark .axiom-what-we-do-logo .axiom-site-logo-light {
+  display: block;
+}
+
 /* Footer is always on dark surface — use light lockup */
 footer .axiom-site-logo-dark {
   display: none !important;
