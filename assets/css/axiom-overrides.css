@@ -885,6 +885,91 @@ code {
   animation: axiom-panel-out 0.28s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Our Process — single responsive layout (no missing Tailwind md:* utils) */
+.axiom-process-step {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+@media (min-width: 768px) {
+  .axiom-process-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 400px);
+    align-items: start;
+    gap: 2.5rem;
+  }
+}
+
+.axiom-process-step__copy > div.mt-6 {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .axiom-process-step__copy > div.mt-6 {
+    display: block;
+  }
+
+  .axiom-process-step__copy > div.mt-6 + div.mt-6 {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.5rem 2.5rem;
+    max-width: none;
+  }
+}
+
+.axiom-process-illustration__frame {
+  margin-inline: auto;
+  max-width: 420px;
+  width: 100%;
+  border: 2px solid var(--foreground-10, rgba(0, 0, 0, 0.08));
+  border-radius: 1rem;
+  background: var(--background, #fff);
+  padding: 0.75rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+}
+
+html.dark .axiom-process-illustration__frame {
+  border-color: var(--foreground-10, rgba(255, 255, 255, 0.12));
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+}
+
+.axiom-process-illustration__ratio {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--panel-alt, #f5f5f5);
+}
+
+.axiom-process-illustration__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.axiom-process-illustration__img--dark {
+  display: none;
+}
+
+html.dark .axiom-process-illustration__img--light {
+  display: none;
+}
+
+html.dark .axiom-process-illustration__img--dark {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .axiom-process-illustration__frame {
+    margin-inline: 0;
+    max-width: none;
+    position: sticky;
+    top: calc(var(--header-height, 4rem) + 1.25rem);
+  }
+}
+
 /* Homepage service + project tab panels */
 .axiom-service-panels,
 .axiom-project-panels {
