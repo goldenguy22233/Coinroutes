@@ -1231,6 +1231,205 @@ header.axiom-job-hero .axiom-job-hero__title {
   background: var(--color-accent);
 }
 
+/* Job application form (careers detail pages) */
+.axiom-job-apply {
+  margin-top: 3rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--foreground-10, rgba(0, 0, 0, 0.08));
+}
+
+.axiom-job-apply__title {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+}
+
+.axiom-job-apply__lead {
+  margin-bottom: 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.65;
+  color: var(--foreground-50);
+}
+
+.axiom-job-apply__grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .axiom-job-apply__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.axiom-job-apply__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.axiom-job-apply__field--full {
+  margin-top: 1.25rem;
+}
+
+.axiom-job-apply__field label {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.axiom-job-apply__req {
+  color: #ef4444;
+}
+
+.axiom-job-apply__input,
+.axiom-job-apply__textarea {
+  width: 100%;
+  min-width: 0;
+  border-radius: 0.5rem;
+  border: 1px solid var(--foreground-10, rgba(0, 0, 0, 0.12));
+  background: var(--background, #fff);
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  color: var(--foreground);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+html.dark .axiom-job-apply__input,
+html.dark .axiom-job-apply__textarea {
+  background: color-mix(in srgb, var(--background) 92%, transparent);
+}
+
+.axiom-job-apply__input:focus-visible,
+.axiom-job-apply__textarea:focus-visible {
+  outline: none;
+  border-color: var(--theme-accent, #00ef9f);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent, #00ef9f) 25%, transparent);
+}
+
+.axiom-job-apply__textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+.axiom-job-apply__actions {
+  margin-top: 1.5rem;
+}
+
+.axiom-job-apply__submit {
+  display: inline-flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 0.5rem;
+  background: var(--theme-accent, #00ef9f);
+  color: var(--surface, #0a0a0a);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  padding: 0.75rem 1.25rem;
+  transition: opacity 0.2s ease, transform 0.15s ease;
+}
+
+.axiom-job-apply__submit:hover {
+  opacity: 0.92;
+}
+
+.axiom-job-apply__hint {
+  margin-top: 0.65rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--foreground-50);
+}
+
+.axiom-job-apply__channels {
+  margin-top: 2rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  border: 1px dashed var(--foreground-10);
+  background: color-mix(in srgb, var(--foreground) 3%, transparent);
+}
+
+.axiom-job-apply__channels-lead {
+  margin-bottom: 1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--foreground-70);
+}
+
+.axiom-job-apply__channel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.axiom-job-apply__channel {
+  flex: 1 1 12rem;
+  border-radius: 0.5rem;
+  border: 2px solid var(--foreground-10);
+  background: transparent;
+  color: var(--foreground);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 0.65rem 1rem;
+  transition: border-color 0.2s ease, color 0.2s ease;
+}
+
+.axiom-job-apply__channel:hover {
+  border-color: var(--theme-accent-muted, #00a86b);
+  color: var(--theme-accent-muted, #00a86b);
+}
+
+.axiom-job-apply__channels-note {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--foreground-50);
+}
+
+.axiom-job-apply__feedback {
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--foreground-70);
+  background: transparent;
+}
+
+.axiom-job-apply__feedback.is-error {
+  color: #b91c1c;
+  background: color-mix(in srgb, #ef4444 12%, transparent);
+  border: 1px solid color-mix(in srgb, #ef4444 35%, transparent);
+}
+
+.axiom-job-apply__feedback.is-success {
+  color: #047857;
+  background: color-mix(in srgb, var(--theme-accent, #00ef9f) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #00ef9f) 45%, transparent);
+}
+
+html.dark .axiom-job-apply__feedback.is-success {
+  color: #6ee7b7;
+}
+
+@media (min-width: 640px) {
+  .axiom-job-apply__submit {
+    width: auto;
+    min-width: 14rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .axiom-career-card {
     transition: border-color 0.3s;

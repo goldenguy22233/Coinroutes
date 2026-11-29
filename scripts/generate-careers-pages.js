@@ -6,6 +6,14 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 
+/** Update Telegram username or WhatsApp number for quick-apply links. */
+const CAREERS_APPLY = {
+  email: 'careers@coinroutes.tech',
+  telegramShare: 'https://t.me/share/url',
+  /** E.164 without +, e.g. 61412345678 for Australia */
+  whatsappPhone: '61400000000',
+};
+
 const JOBS = [
   {
     slug: 'blockchain-developer',
@@ -139,6 +147,58 @@ function listSection(title, items) {
   );
 }
 
+function jobApplySection(roleTitle, roleSlug) {
+  const waBase = CAREERS_APPLY.whatsappPhone
+    ? `https://wa.me/${CAREERS_APPLY.whatsappPhone}`
+    : 'https://wa.me/';
+  return (
+    '<div class="axiom-job-apply" id="apply">' +
+    '<div class="axiom-job-apply__head">' +
+    '<h2 class="axiom-job-apply__title">Apply for this role</h2>' +
+    `<p class="axiom-job-apply__lead">Tell us about yourself. We review every application for <strong>${esc(roleTitle)}</strong>.</p>` +
+    '</div>' +
+  `<form class="axiom-job-apply__form" novalidate data-role-title="${esc(roleTitle)}" data-role-slug="${esc(roleSlug)}" data-apply-email="${esc(CAREERS_APPLY.email)}" data-telegram-url="${esc(CAREERS_APPLY.telegramShare)}" data-whatsapp-url="${esc(waBase)}">` +
+    '<p class="axiom-job-apply__feedback" role="status" hidden></p>' +
+    '<div class="axiom-job-apply__grid">' +
+    field('applicantName', 'Full name', 'text', 'Alex Morgan', true) +
+    field('applicantEmail', 'Email address', 'email', 'you@example.com', true) +
+    field('applicantPortfolio', 'Portfolio URL', 'url', 'https://github.com/you or personal site', true) +
+    field('applicantSalary', 'Salary expectations', 'text', 'e.g. USD 120k – 150k or hourly rate', true) +
+    field('applicantLinkedin', 'LinkedIn profile (optional)', 'url', 'https://linkedin.com/in/you', false) +
+    '</div>' +
+    '<div class="axiom-job-apply__field axiom-job-apply__field--full">' +
+    '<label for="applicantNote-' + esc(roleSlug) + '">Short note (optional)</label>' +
+    `<textarea id="applicantNote-${esc(roleSlug)}" class="axiom-job-apply__textarea" name="applicantNote" rows="4" placeholder="Anything else you want us to know?"></textarea>` +
+    '</div>' +
+    '<div class="axiom-job-apply__actions">' +
+    '<button type="submit" class="axiom-job-apply__submit">Send application by email</button>' +
+    '<p class="axiom-job-apply__hint">Your email app will open with your details — attach your CV/resume before sending.</p>' +
+    '</div>' +
+    '</form>' +
+    '<div class="axiom-job-apply__channels">' +
+    '<p class="axiom-job-apply__channels-lead">You can also submit your application quickly through your preferred channel.</p>' +
+    '<div class="axiom-job-apply__channel-buttons">' +
+    '<button type="button" class="axiom-job-apply__channel" data-apply-channel="telegram">Submit through Telegram</button>' +
+    '<button type="button" class="axiom-job-apply__channel" data-apply-channel="whatsapp">Submit through WhatsApp</button>' +
+    '</div>' +
+    '<p class="axiom-job-apply__channels-note">Fill in the form above first — we will copy your details into the message.</p>' +
+    '</div>' +
+    '</div>'
+  );
+}
+
+function field(name, label, type, placeholder, required) {
+  const id = name + '-field';
+  const req = required ? ' <span class="axiom-job-apply__req">*</span>' : '';
+  const reqAttr = required ? ' required autocomplete="on"' : ' autocomplete="on"';
+  return (
+    '<div class="axiom-job-apply__field">' +
+    `<label for="${id}">${esc(label)}${req}</label>` +
+    `<input class="axiom-job-apply__input" id="${id}" type="${type}" name="${name}" placeholder="${esc(placeholder)}"${reqAttr}/>` +
+    '</div>'
+  );
+}
+
 function blockchainJobContent() {
   return (
     '<section class="bg-background border-t border-foreground-10 pb-24 pt-(--content-padding)">' +
@@ -183,6 +243,7 @@ function blockchainJobContent() {
       'Career growth opportunities.',
       'A friendly, supportive, and collaborative engineering team.',
     ]) +
+    jobApplySection('Blockchain Developer / Smart Contract Engineer', 'blockchain-developer') +
     '</div></div></section>'
   );
 }
@@ -207,6 +268,7 @@ function tradingJobContent() {
       'Write and maintain tests for critical backend and trading workflows.',
       'Collaborate closely with the team to deliver secure, reliable, and user-friendly features.',
     ]) +
+    jobApplySection('FullStack Developer – Trading Platform', 'fullstack-trading-platform') +
     '</div></div></section>'
   );
 }
@@ -309,6 +371,12 @@ function buildPage({ prefix, depth, head, header, body, activeNav }) {
   html = fixFooterCareers(html, prefix);
   html = addCareersNav(html, prefix, activeNav);
   html = stripHomeScripts(html);
+  if (html.includes('axiom-job-apply')) {
+    const src = `${prefix}assets/js/axiom-job-apply.js`;
+    if (!html.includes('axiom-job-apply.js')) {
+      html = html.replace('</body>', `<script src="${src}" defer></script></body>`);
+    }
+  }
   return html;
 }
 
