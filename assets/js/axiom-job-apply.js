@@ -1,7 +1,12 @@
 (function () {
   'use strict';
 
-  var MAX_PDF_BYTES = 5 * 1024 * 1024;
+  var MAX_CV_BYTES = 5 * 1024 * 1024;
+  var CV_TYPES = {
+    pdf: 'application/pdf',
+    doc: 'application/msword',
+    docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  };
   var SUCCESS_HIDE_MS = 5000;
 
   function trim(s) {
@@ -26,15 +31,23 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return 'Please enter a valid email address.';
     if (!fields.portfolio) return 'Please enter your portfolio URL.';
     if (!fields.salary) return 'Please enter your salary expectations.';
-    if (!file) return 'Please attach your CV or resume as a PDF.';
-    var name = (file.name || '').toLowerCase();
-    var isPdf = file.type === 'application/pdf' || name.endsWith('.pdf');
-    if (!isPdf) return 'CV must be a PDF file.';
-    if (file.size > MAX_PDF_BYTES) return 'CV must be 5 MB or smaller.';
+    if (!file) return 'Please attach your CV or resume.';
+    if (!cvKind(file)) return 'CV must be a PDF or Word file (.pdf, .doc, .docx).';
+    if (file.size > MAX_CV_BYTES) return 'CV must be 5 MB or smaller.';
     return '';
   }
 
-  function readPdfBase64(file) {
+  function cvKind(file) {
+    var name = (file.name || '').toLowerCase();
+    var ext = name.split('.').pop();
+    if (CV_TYPES[ext]) return ext;
+    if (file.type === CV_TYPES.pdf) return 'pdf';
+    if (file.type === CV_TYPES.doc) return 'doc';
+    if (file.type === CV_TYPES.docx) return 'docx';
+    return '';
+  }
+
+  function readFileBase64(file) {
     return new Promise(function (resolve, reject) {
       var reader = new FileReader();
       reader.onload = function () {
@@ -75,7 +88,29 @@
     btn.textContent = busy ? 'Sending…' : 'Send application';
   }
 
+  function setFileLabel(input) {
+    var row = input.closest('.axiom-job-apply__file-row');
+    if (!row) return;
+    var label = row.querySelector('.axiom-job-apply__file-name');
+    if (!label) return;
+    var file = input.files && input.files[0];
+    label.textContent = file ? file.name : 'No file chosen';
+    label.classList.toggle('is-selected', !!file);
+  }
+
   document.querySelectorAll('.axiom-job-apply__form').forEach(function (form) {
+    var fileInput = form.elements.namedItem('applicantCv');
+    if (fileInput) {
+      fileInput.addEventListener('change', function () {
+        setFileLabel(fileInput);
+      });
+    }
+    form.addEventListener('reset', function () {
+      window.setTimeout(function () {
+        if (fileInput) setFileLabel(fileInput);
+      }, 0);
+    });
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var sheetUrl = trim(form.dataset.sheetUrl);
@@ -95,8 +130,9 @@
       setBusy(form, true);
       showFeedback(form, '', null);
 
-      readPdfBase64(file)
+      readFileBase64(file)
         .then(function (cvBase64) {
+          var kind = cvKind(file);
           return fetch(sheetUrl, {
             method: 'POST',
             mode: 'no-cors',
@@ -110,6 +146,7 @@
               linkedin: fields.linkedin,
               note: fields.note,
               cvName: file.name,
+              cvMime: CV_TYPES[kind] || file.type || 'application/octet-stream',
               cvBase64: cvBase64,
             }),
           });

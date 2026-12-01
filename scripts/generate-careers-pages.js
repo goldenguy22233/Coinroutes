@@ -17,7 +17,7 @@ const CAREERS_APPLY = {
 const JOBS = [
   {
     slug: 'blockchain-developer',
-    title: 'Blockchain Developer / Smart Contract Engineer',
+    title: 'Crypto Developer / Smart Contract Engineer',
     location: 'US or EU only',
     tags: ['Blockchain', 'Solidity', 'DeFi', 'Remote'],
     summary:
@@ -164,9 +164,13 @@ function jobApplySection(roleTitle, roleSlug) {
     field('applicantLinkedin', 'LinkedIn profile (optional)', 'url', 'https://linkedin.com/in/you', false) +
     '</div>' +
     '<div class="axiom-job-apply__field axiom-job-apply__field--full">' +
-    `<label for="applicantCv-${esc(roleSlug)}">CV / resume (PDF) <span class="axiom-job-apply__req">*</span></label>` +
-    `<input class="axiom-job-apply__file" id="applicantCv-${esc(roleSlug)}" type="file" name="applicantCv" accept="application/pdf,.pdf"/>` +
-    '<p class="axiom-job-apply__file-note">PDF only, up to 5 MB.</p>' +
+    `<label for="applicantCv-${esc(roleSlug)}">CV / resume <span class="axiom-job-apply__req">*</span></label>` +
+    '<div class="axiom-job-apply__file-row">' +
+    `<input class="axiom-job-apply__file" id="applicantCv-${esc(roleSlug)}" type="file" name="applicantCv" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document"/>` +
+    `<label class="axiom-job-apply__file-btn" for="applicantCv-${esc(roleSlug)}">Choose file</label>` +
+    '<span class="axiom-job-apply__file-name">No file chosen</span>' +
+    '</div>' +
+    '<p class="axiom-job-apply__file-note">PDF or Word (.doc, .docx), up to 5 MB.</p>' +
     '</div>' +
     '<div class="axiom-job-apply__field axiom-job-apply__field--full">' +
     '<label for="applicantNote-' + esc(roleSlug) + '">Short note (optional)</label>' +
@@ -197,7 +201,7 @@ function blockchainJobContent() {
   return (
     '<section class="bg-background border-t border-foreground-10 pb-24 pt-(--content-padding)">' +
     '<div class="container-page"><div class="axiom-job-detail">' +
-    '<p class="axiom-job-detail__intro">We are looking for a skilled Blockchain Developer / Smart Contract Engineer to join our engineering team and help design, build, and maintain secure smart contracts for decentralised applications, DeFi products, and blockchain protocols. The ideal candidate has strong Solidity and EVM experience, a solid understanding of DeFi mechanics, and a security-first mindset when developing and reviewing smart contract systems.</p>' +
+    '<p class="axiom-job-detail__intro">We are looking for a skilled Crypto Developer / Smart Contract Engineer to join our engineering team and help design, build, and maintain secure smart contracts for decentralised applications, DeFi products, and blockchain protocols. The ideal candidate has strong Solidity and EVM experience, a solid understanding of DeFi mechanics, and a security-first mindset when developing and reviewing smart contract systems.</p>' +
     listSection('Responsibilities', [
       'Design, build, and maintain smart contracts for DeFi and blockchain applications.',
       'Write secure, clean, gas-efficient, and maintainable Solidity code.',
@@ -237,7 +241,7 @@ function blockchainJobContent() {
       'Career growth opportunities.',
       'A friendly, supportive, and collaborative engineering team.',
     ]) +
-    jobApplySection('Blockchain Developer / Smart Contract Engineer', 'blockchain-developer') +
+    jobApplySection('Crypto Developer / Smart Contract Engineer', 'blockchain-developer') +
     '</div></div></section>'
   );
 }
@@ -407,7 +411,7 @@ function writeAll() {
     depth: 1,
     activeNav: null,
     head: {
-      title: 'Blockchain Developer / Smart Contract Engineer | Careers at Coinroutes',
+      title: 'Crypto Developer / Smart Contract Engineer | Careers at Coinroutes',
       description:
         'Remote blockchain developer role (US/EU). Build secure Solidity smart contracts, DeFi protocols, and automated tests with Foundry or Hardhat.',
       canonical: 'careers/blockchain-developer.html',
@@ -417,10 +421,10 @@ function writeAll() {
       crumbs: [
         { label: 'Home', href: 'index.html' },
         { label: 'Careers', href: 'careers.html' },
-        { label: 'Blockchain Developer' },
+        { label: 'Crypto Developer' },
       ],
       label: 'Open Role',
-      title: 'Blockchain Developer / Smart Contract Engineer',
+      title: 'Crypto Developer / Smart Contract Engineer',
       subtitle: 'Design, build, and maintain secure smart contracts for DeFi and blockchain applications.',
       meta: [
         { k: 'Location', v: 'US or EU only' },

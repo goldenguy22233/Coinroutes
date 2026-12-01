@@ -1,5 +1,5 @@
 /**
- * Coinroutes job applications → this Google Sheet + a Drive folder for PDFs.
+ * Coinroutes job applications → this Google Sheet + a Drive folder for CVs.
  *
  * Setup (once):
  * 1. Create a Google Sheet (for example "Coinroutes applications").
@@ -72,9 +72,10 @@ function saveCv_(data) {
   var folder = getFolder_();
   var bytes = Utilities.base64Decode(data.cvBase64);
   var name = String(data.cvName || 'resume.pdf').replace(/[^\w.\- ]+/g, '_');
-  if (!/\.pdf$/i.test(name)) name += '.pdf';
+  if (!/\.(pdf|docx?)$/i.test(name)) name += '.pdf';
+  var mime = data.cvMime || 'application/pdf';
   var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyyMMdd-HHmmss');
-  var blob = Utilities.newBlob(bytes, 'application/pdf', stamp + '-' + name);
+  var blob = Utilities.newBlob(bytes, mime, stamp + '-' + name);
   var file = folder.createFile(blob);
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getUrl();
