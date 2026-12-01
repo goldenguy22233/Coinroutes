@@ -1,67 +1,53 @@
 (function () {
   'use strict';
 
+  var MAX_PDF_BYTES = 5 * 1024 * 1024;
+  var SUCCESS_HIDE_MS = 5000;
+
   function trim(s) {
     return (s || '').trim();
   }
 
-  function collectPayload(form) {
-    const role = form.dataset.roleTitle || 'Open role';
+  function collectFields(form) {
     return {
-      role: role,
-      name: trim(form.elements.namedItem('applicantName')?.value),
-      email: trim(form.elements.namedItem('applicantEmail')?.value),
-      portfolio: trim(form.elements.namedItem('applicantPortfolio')?.value),
-      salary: trim(form.elements.namedItem('applicantSalary')?.value),
-      linkedin: trim(form.elements.namedItem('applicantLinkedin')?.value),
-      note: trim(form.elements.namedItem('applicantNote')?.value),
+      role: form.dataset.roleTitle || 'Open role',
+      name: trim(form.elements.namedItem('applicantName') && form.elements.namedItem('applicantName').value),
+      email: trim(form.elements.namedItem('applicantEmail') && form.elements.namedItem('applicantEmail').value),
+      portfolio: trim(form.elements.namedItem('applicantPortfolio') && form.elements.namedItem('applicantPortfolio').value),
+      salary: trim(form.elements.namedItem('applicantSalary') && form.elements.namedItem('applicantSalary').value),
+      linkedin: trim(form.elements.namedItem('applicantLinkedin') && form.elements.namedItem('applicantLinkedin').value),
+      note: trim(form.elements.namedItem('applicantNote') && form.elements.namedItem('applicantNote').value),
     };
   }
 
-  function validate(payload) {
-    if (!payload.name) return 'Please enter your name.';
-    if (!payload.email) return 'Please enter your email address.';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) return 'Please enter a valid email address.';
-    if (!payload.portfolio) return 'Please enter your portfolio URL.';
-    if (!payload.salary) return 'Please enter your salary expectations.';
+  function validate(fields, file) {
+    if (!fields.name) return 'Please enter your name.';
+    if (!fields.email) return 'Please enter your email address.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email)) return 'Please enter a valid email address.';
+    if (!fields.portfolio) return 'Please enter your portfolio URL.';
+    if (!fields.salary) return 'Please enter your salary expectations.';
+    if (!file) return 'Please attach your CV or resume as a PDF.';
+    var name = (file.name || '').toLowerCase();
+    var isPdf = file.type === 'application/pdf' || name.endsWith('.pdf');
+    if (!isPdf) return 'CV must be a PDF file.';
+    if (file.size > MAX_PDF_BYTES) return 'CV must be 5 MB or smaller.';
     return '';
   }
 
-  function bodyText(payload) {
-    const lines = [
-      'Job application — ' + payload.role,
-      '',
-      'Name: ' + payload.name,
-      'Email: ' + payload.email,
-      'Portfolio: ' + payload.portfolio,
-      'Salary expectations: ' + payload.salary,
-    ];
-    if (payload.linkedin) lines.push('LinkedIn: ' + payload.linkedin);
-    if (payload.note) {
-      lines.push('', 'Message:', payload.note);
-    }
-    lines.push('', '(Please attach your CV/resume when sending this email.)');
-    return lines.join('\n');
+  function readPdfBase64(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onload = function () {
+        var result = String(reader.result || '');
+        var comma = result.indexOf(',');
+        resolve(comma >= 0 ? result.slice(comma + 1) : result);
+      };
+      reader.onerror = function () {
+        reject(new Error('Could not read the CV file.'));
+      };
+      reader.readAsDataURL(file);
+    });
   }
-
-  function shortMessage(payload) {
-    return (
-      'Hi Coinroutes — I would like to apply for ' +
-      payload.role +
-      '.\n\nName: ' +
-      payload.name +
-      '\nEmail: ' +
-      payload.email +
-      '\nPortfolio: ' +
-      payload.portfolio +
-      '\nSalary expectations: ' +
-      payload.salary +
-      (payload.linkedin ? '\nLinkedIn: ' + payload.linkedin : '') +
-      (payload.note ? '\n\n' + payload.note : '')
-    );
-  }
-
-  var SUCCESS_HIDE_MS = 4500;
 
   function showFeedback(form, message, kind) {
     var el = form.querySelector('.axiom-job-apply__feedback');
@@ -82,55 +68,62 @@
     }
   }
 
-  document.querySelectorAll('.axiom-job-apply__form').forEach(function (form) {
-    var applyEmail = form.dataset.applyEmail || 'careers@coinroutes.tech';
+  function setBusy(form, busy) {
+    var btn = form.querySelector('.axiom-job-apply__submit');
+    if (!btn) return;
+    btn.disabled = busy;
+    btn.textContent = busy ? 'Sending…' : 'Send application';
+  }
 
+  document.querySelectorAll('.axiom-job-apply__form').forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var payload = collectPayload(form);
-      var err = validate(payload);
+      var sheetUrl = trim(form.dataset.sheetUrl);
+      var fields = collectFields(form);
+      var fileInput = form.elements.namedItem('applicantCv');
+      var file = fileInput && fileInput.files && fileInput.files[0];
+      var err = validate(fields, file);
       if (err) {
         showFeedback(form, err, 'error');
         return;
       }
-      showFeedback(
-        form,
-        'Application prepared successfully. Your email app will open — attach your CV and send to finish.',
-        'success'
-      );
-      var subject = encodeURIComponent('Application: ' + payload.role);
-      var body = encodeURIComponent(bodyText(payload));
-      window.setTimeout(function () {
-        window.location.href = 'mailto:' + applyEmail + '?subject=' + subject + '&body=' + body;
-      }, 120);
-    });
+      if (!sheetUrl) {
+        showFeedback(form, 'Applications are not connected to a Google Sheet yet.', 'error');
+        return;
+      }
 
-    form.querySelectorAll('[data-apply-channel]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var payload = collectPayload(form);
-        var err = validate(payload);
-        if (err) {
-          showFeedback(form, err, 'error');
-          return;
-        }
-        var text = encodeURIComponent(shortMessage(payload));
-        var channel = btn.getAttribute('data-apply-channel');
-        var url = form.dataset.telegramUrl;
-        var successCopy =
-          channel === 'whatsapp'
-            ? 'Application sent to WhatsApp. Review the message and tap Send to complete.'
-            : 'Application sent to Telegram. Review the message and tap Send to complete.';
-        if (channel === 'whatsapp') url = form.dataset.whatsappUrl;
-        if (!url) {
-          showFeedback(form, 'This channel is not configured yet. Please use email.', 'error');
-          return;
-        }
-        showFeedback(form, successCopy, 'success');
-        var sep = url.indexOf('?') >= 0 ? '&' : '?';
-        window.setTimeout(function () {
-          window.open(url + sep + 'text=' + text, '_blank', 'noopener,noreferrer');
-        }, 120);
-      });
+      setBusy(form, true);
+      showFeedback(form, '', null);
+
+      readPdfBase64(file)
+        .then(function (cvBase64) {
+          return fetch(sheetUrl, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              role: fields.role,
+              name: fields.name,
+              email: fields.email,
+              portfolio: fields.portfolio,
+              salary: fields.salary,
+              linkedin: fields.linkedin,
+              note: fields.note,
+              cvName: file.name,
+              cvBase64: cvBase64,
+            }),
+          });
+        })
+        .then(function () {
+          form.reset();
+          showFeedback(form, 'Application sent. We received your details and CV.', 'success');
+        })
+        .catch(function () {
+          showFeedback(form, 'Could not send the application. Please try again.', 'error');
+        })
+        .finally(function () {
+          setBusy(form, false);
+        });
     });
   });
 })();

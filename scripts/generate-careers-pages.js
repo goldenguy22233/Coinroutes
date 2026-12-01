@@ -6,12 +6,12 @@ const path = require('path');
 
 const ROOT = path.join(__dirname, '..');
 
-/** Update Telegram username or WhatsApp number for quick-apply links. */
+/**
+ * Paste the Apps Script web app URL after you deploy scripts/careers-google-sheet.gs.
+ * Each application (including the CV) is written to that Google Sheet.
+ */
 const CAREERS_APPLY = {
-  email: 'careers@coinroutes.tech',
-  telegramShare: 'https://t.me/share/url',
-  /** E.164 without +, e.g. 61412345678 for Australia */
-  whatsappPhone: '61400000000',
+  googleScriptUrl: 'https://script.google.com/macros/s/AKfycbzK-ZXN66xkMjxWVP14wwa6QQeBhYXp13tZe2bZkPpx5jwu9zao494xv8EzB6HvEMmV/exec',
 };
 
 const JOBS = [
@@ -154,7 +154,7 @@ function jobApplySection(roleTitle, roleSlug) {
     '<h2 class="axiom-job-apply__title">Apply for this role</h2>' +
     `<p class="axiom-job-apply__lead">Tell us about yourself. We review every application for <strong>${esc(roleTitle)}</strong>.</p>` +
     '</div>' +
-  `<form class="axiom-job-apply__form" novalidate data-role-title="${esc(roleTitle)}" data-role-slug="${esc(roleSlug)}" data-apply-email="${esc(CAREERS_APPLY.email)}">` +
+  `<form class="axiom-job-apply__form" novalidate data-role-title="${esc(roleTitle)}" data-role-slug="${esc(roleSlug)}" data-sheet-url="${esc(CAREERS_APPLY.googleScriptUrl)}">` +
     '<p class="axiom-job-apply__feedback" role="status" hidden></p>' +
     '<div class="axiom-job-apply__grid">' +
     field('applicantName', 'Full name', 'text', 'Alex Morgan', true) +
@@ -164,12 +164,17 @@ function jobApplySection(roleTitle, roleSlug) {
     field('applicantLinkedin', 'LinkedIn profile (optional)', 'url', 'https://linkedin.com/in/you', false) +
     '</div>' +
     '<div class="axiom-job-apply__field axiom-job-apply__field--full">' +
+    `<label for="applicantCv-${esc(roleSlug)}">CV / resume (PDF) <span class="axiom-job-apply__req">*</span></label>` +
+    `<input class="axiom-job-apply__file" id="applicantCv-${esc(roleSlug)}" type="file" name="applicantCv" accept="application/pdf,.pdf"/>` +
+    '<p class="axiom-job-apply__file-note">PDF only, up to 5 MB.</p>' +
+    '</div>' +
+    '<div class="axiom-job-apply__field axiom-job-apply__field--full">' +
     '<label for="applicantNote-' + esc(roleSlug) + '">Short note (optional)</label>' +
     `<textarea id="applicantNote-${esc(roleSlug)}" class="axiom-job-apply__textarea" name="applicantNote" rows="4" placeholder="Anything else you want us to know?"></textarea>` +
     '</div>' +
     '<div class="axiom-job-apply__actions">' +
     '<button type="submit" class="axiom-job-apply__submit">Send application</button>' +
-    '<p class="axiom-job-apply__hint">Your email app will open with your details — attach your CV/resume before sending.</p>' +
+    '<p class="axiom-job-apply__hint">Your details and CV are saved to our hiring sheet.</p>' +
     '</div>' +
     '</form>' +
     '</div>'

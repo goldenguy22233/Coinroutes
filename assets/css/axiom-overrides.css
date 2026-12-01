@@ -1316,6 +1316,25 @@ html.dark .axiom-job-apply__textarea {
   min-height: 6rem;
 }
 
+.axiom-job-apply__file {
+  width: 100%;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--foreground);
+}
+
+.axiom-job-apply__file-note {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground-50);
+}
+
+.axiom-job-apply__submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
 .axiom-job-apply__actions {
   margin-top: 1.5rem;
 }
