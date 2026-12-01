@@ -16,7 +16,7 @@ const CAREERS_APPLY = {
 
 const JOBS = [
   {
-    slug: 'blockchain-developer',
+    slug: 'crypto-developer',
     title: 'Crypto Developer / Smart Contract Engineer',
     location: 'US or EU only',
     tags: ['Blockchain', 'Solidity', 'DeFi', 'Remote'],
@@ -241,7 +241,7 @@ function blockchainJobContent() {
       'Career growth opportunities.',
       'A friendly, supportive, and collaborative engineering team.',
     ]) +
-    jobApplySection('Crypto Developer / Smart Contract Engineer', 'blockchain-developer') +
+    jobApplySection('Crypto Developer / Smart Contract Engineer', 'crypto-developer') +
     '</div></div></section>'
   );
 }
@@ -414,7 +414,7 @@ function writeAll() {
       title: 'Crypto Developer / Smart Contract Engineer | Careers at Coinroutes',
       description:
         'Remote blockchain developer role (US/EU). Build secure Solidity smart contracts, DeFi protocols, and automated tests with Foundry or Hardhat.',
-      canonical: 'careers/blockchain-developer.html',
+      canonical: 'careers/crypto-developer.html',
     },
     header: pageHeader({
       prefix: '../',
@@ -435,7 +435,7 @@ function writeAll() {
     }),
     body: blockchainJobContent(),
   });
-  fs.writeFileSync(path.join(ROOT, 'careers', 'blockchain-developer.html'), blockchainHtml, 'utf8');
+  fs.writeFileSync(path.join(ROOT, 'careers', 'crypto-developer.html'), blockchainHtml, 'utf8');
 
   const tradingHtml = buildPage({
     prefix: '../',
