@@ -148,16 +148,13 @@ function listSection(title, items) {
 }
 
 function jobApplySection(roleTitle, roleSlug) {
-  const waBase = CAREERS_APPLY.whatsappPhone
-    ? `https://wa.me/${CAREERS_APPLY.whatsappPhone}`
-    : 'https://wa.me/';
   return (
     '<div class="axiom-job-apply" id="apply">' +
     '<div class="axiom-job-apply__head">' +
     '<h2 class="axiom-job-apply__title">Apply for this role</h2>' +
     `<p class="axiom-job-apply__lead">Tell us about yourself. We review every application for <strong>${esc(roleTitle)}</strong>.</p>` +
     '</div>' +
-  `<form class="axiom-job-apply__form" novalidate data-role-title="${esc(roleTitle)}" data-role-slug="${esc(roleSlug)}" data-apply-email="${esc(CAREERS_APPLY.email)}" data-telegram-url="${esc(CAREERS_APPLY.telegramShare)}" data-whatsapp-url="${esc(waBase)}">` +
+  `<form class="axiom-job-apply__form" novalidate data-role-title="${esc(roleTitle)}" data-role-slug="${esc(roleSlug)}" data-apply-email="${esc(CAREERS_APPLY.email)}">` +
     '<p class="axiom-job-apply__feedback" role="status" hidden></p>' +
     '<div class="axiom-job-apply__grid">' +
     field('applicantName', 'Full name', 'text', 'Alex Morgan', true) +
@@ -171,18 +168,10 @@ function jobApplySection(roleTitle, roleSlug) {
     `<textarea id="applicantNote-${esc(roleSlug)}" class="axiom-job-apply__textarea" name="applicantNote" rows="4" placeholder="Anything else you want us to know?"></textarea>` +
     '</div>' +
     '<div class="axiom-job-apply__actions">' +
-    '<button type="submit" class="axiom-job-apply__submit">Send application by email</button>' +
+    '<button type="submit" class="axiom-job-apply__submit">Send application</button>' +
     '<p class="axiom-job-apply__hint">Your email app will open with your details — attach your CV/resume before sending.</p>' +
     '</div>' +
     '</form>' +
-    '<div class="axiom-job-apply__channels">' +
-    '<p class="axiom-job-apply__channels-lead">You can also submit your application quickly through your preferred channel.</p>' +
-    '<div class="axiom-job-apply__channel-buttons">' +
-    '<button type="button" class="axiom-job-apply__channel" data-apply-channel="telegram">Submit through Telegram</button>' +
-    '<button type="button" class="axiom-job-apply__channel" data-apply-channel="whatsapp">Submit through WhatsApp</button>' +
-    '</div>' +
-    '<p class="axiom-job-apply__channels-note">Fill in the form above first — we will copy your details into the message.</p>' +
-    '</div>' +
     '</div>'
   );
 }
